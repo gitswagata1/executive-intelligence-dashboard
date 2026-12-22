@@ -27,6 +27,7 @@ analyst.
 - [AI analyst](#ai-analyst-optional)
 - [Using your own data](#using-your-own-data)
 - [Validating data](#validating-data)
+- [Testing formatters](#testing-formatters)
 - [Project structure](#project-structure)
 - [Tech stack](#tech-stack)
 - [Security notes](#security-notes)
@@ -106,6 +107,15 @@ npm run validate
 Checks the dataset structure and fails if any vendor, plant, purchase-order or material
 identifier is not anonymized. It also runs in CI, so real data cannot be published by accident.
 
+## Testing formatters
+
+Run the currency, tonnage and monthly chart label tests with Node.js 20.
+No package installation, browser or dataset is needed.
+
+```bash
+node --test tests/format.test.js
+```
+
 ## Project structure
 
 ```
@@ -114,7 +124,10 @@ executive-intelligence-dashboard/
 ├── css/
 │   └── styles.css        Theme, glassmorphism components and layout
 ├── js/
-│   └── app.js            Navigation, views, charts, explorer and AI analyst
+│   ├── app.js            Navigation, views, charts, explorer and AI analyst
+│   └── format.js         Currency, tonnage and monthly chart labels
+├── tests/
+│   └── format.test.js    Formatting and script loading tests
 ├── data/
 │   └── rm-data.js        Anonymized demo dataset (window.RM_DATA)
 ├── vendor/
