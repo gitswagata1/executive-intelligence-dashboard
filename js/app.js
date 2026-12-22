@@ -7,14 +7,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const el = (h) => { const t=document.createElement('template'); t.innerHTML=h.trim(); return t.content.firstChild; };
 
 /* ---------- formatting ---------- */
-function cr(n){ // compact Indian: Cr / L
-  const a=Math.abs(n);
-  if(a>=1e7) return '₹'+(n/1e7).toFixed(2)+' Cr';
-  if(a>=1e5) return '₹'+(n/1e5).toFixed(2)+' L';
-  if(a>=1e3) return '₹'+(n/1e3).toFixed(1)+'K';
-  return '₹'+Math.round(n);
-}
-const tT = (n) => Math.round(n).toLocaleString('en-IN') + ' T';   // tonnes
+const { cr, tT, monthLabel } = DashboardFormat;
 const C = {cyan:'#22d3ee',teal:'#2dd4bf',violet:'#a78bfa',indigo:'#6366f1',amber:'#fbbf24',rose:'#fb7185',green:'#34d399',muted:'#8a96ad'};
 const PALETTE=[C.cyan,C.indigo,C.violet,C.teal,C.amber,C.rose,C.green,'#38bdf8','#818cf8','#f472b6','#facc15','#4ade80'];
 
@@ -188,7 +181,7 @@ function renderExec(){
       </div>
     </div>`;
   animateCounts(v); drawSparks(v);
-  new Chart($('#cTrend'),{type:'line',data:{labels:R.ordersTrend.map(t=>t.month.slice(2)),
+  new Chart($('#cTrend'),{type:'line',data:{labels:R.ordersTrend.map(t=>monthLabel(t.month)),
     datasets:[{data:R.ordersTrend.map(t=>t.order),fill:true,borderColor:C.cyan,tension:.4,pointRadius:0,
       borderWidth:2,backgroundColor:grad('#22d3ee')}]},options:lineOpts(x=>cr(x))});
   new Chart($('#cFulfil'),{type:'doughnut',data:{labels:['Received','Pending'],
@@ -270,7 +263,7 @@ function renderRM(){
     datasets:[{data:R.leadDist.map(l=>l.count),backgroundColor:grad('#2dd4bf'),borderRadius:5}]},options:barOpts(x=>x+' GRNs',false)});
   new Chart($('#cRmRegion'),{type:'doughnut',data:{labels:R.byRegion.map(r=>r.region),
     datasets:[{data:R.byRegion.map(r=>r.tonnes),backgroundColor:PALETTE,borderWidth:0}]},options:donutOpts(R.kpis.tonnage.toLocaleString('en-IN'),'tonnes',x=>tT(x))});
-  new Chart($('#cRmTrend'),{type:'line',data:{labels:R.receiptTrend.map(t=>t.month.slice(2)),
+  new Chart($('#cRmTrend'),{type:'line',data:{labels:R.receiptTrend.map(t=>monthLabel(t.month)),
     datasets:[{data:R.receiptTrend.map(t=>t.tonnes),fill:true,borderColor:C.violet,backgroundColor:grad('#a78bfa'),tension:.4,pointRadius:0,borderWidth:2}]},
     options:{...lineOpts(x=>tT(x)),scales:{x:{grid:{display:false},ticks:{color:'#8a96ad',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#8a96ad',font:{size:10},callback:x=>tT(x)}}}}});
   new Chart($('#cRmGrade'),{type:'bar',data:{labels:R.byGrade.slice(0,8).map(g=>g.grade),
